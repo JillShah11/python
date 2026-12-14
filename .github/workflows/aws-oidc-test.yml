@@ -1,0 +1,26 @@
+name: Verify AWS OIDC Connection
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  id-token: write   # Required so GitHub can request an OIDC JWT
+  contents: read    # Required to check out repository code
+
+jobs:
+  test-oidc:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v6.3.2
+        with:
+          role-to-assume: arn:aws:iam::359070253274:role/arn:aws:iam::359070253274:role/github-actions-python-oidc
+          aws-region: us-east-1
+
+      - name: Verify AWS Identity
+        run: aws sts get-caller-identity
